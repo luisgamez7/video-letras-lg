@@ -546,8 +546,15 @@ public class LyricCanvasRenderer {
             drawTextAt(c, text, warpPath, 0f, baseline, strokePaint);
         }
 
-        // Main fill
+        // Main fill (with subtle crisp readability shadow for EFFECT_CLEAN)
         textPaint.setStyle(Paint.Style.FILL);
+        if (p.textEffect == LyricProject.EFFECT_CLEAN) {
+            int shCol = UiKit.isColorDark(p.textColor)
+                    ? Color.argb(Math.round(70 * alpha), 255, 255, 255)
+                    : Color.argb(Math.round(115 * alpha), 0, 0, 0);
+            textPaint.setColor(shCol);
+            drawTextAt(c, text, warpPath, 0f, baseline + 2.5f * scale, textPaint);
+        }
         textPaint.setColor(applyAlpha(p.textColor, alpha));
         drawTextAt(c, text, warpPath, 0f, baseline, textPaint);
 
@@ -679,11 +686,35 @@ public class LyricCanvasRenderer {
         for (String para : paragraphs) {
             String trimmed = para.trim();
             if (trimmed.isEmpty()) continue;
-            if (tp.measureText(trimmed) <= maxWidth) {
+            float fullW = tp.measureText(trimmed);
+            if (fullW <= maxWidth) {
                 out.add(trimmed);
                 continue;
             }
             String[] words = trimmed.split("\\s+");
+            if (words.length >= 2 && fullW <= maxWidth * 1.92f) {
+                // Balanced 2-line split so we never leave an ugly orphan word on line 2!
+                int bestSplit = 1;
+                float bestDiff = Float.MAX_VALUE;
+                for (int i = 1; i < words.length; i++) {
+                    String a = joinWords(words, 0, i);
+                    String b = joinWords(words, i, words.length);
+                    float wa = tp.measureText(a);
+                    float wb = tp.measureText(b);
+                    if (wa <= maxWidth && wb <= maxWidth) {
+                        float diff = Math.abs(wa - wb);
+                        if (diff < bestDiff) {
+                            bestDiff = diff;
+                            bestSplit = i;
+                        }
+                    }
+                }
+                if (bestDiff < Float.MAX_VALUE) {
+                    out.add(joinWords(words, 0, bestSplit));
+                    out.add(joinWords(words, bestSplit, words.length));
+                    continue;
+                }
+            }
             StringBuilder cur = new StringBuilder();
             for (String word : words) {
                 String test = cur.length() == 0 ? word : cur + " " + word;
@@ -699,6 +730,15 @@ public class LyricCanvasRenderer {
             if (cur.length() > 0) out.add(cur.toString());
         }
         return out;
+    }
+
+    private String joinWords(String[] words, int from, int to) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = from; i < to; i++) {
+            if (i > from) sb.append(' ');
+            sb.append(words[i]);
+        }
+        return sb.toString();
     }
 
     private int applyAlpha(int color, float factor) {

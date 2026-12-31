@@ -171,6 +171,7 @@ public class LyricProject {
     public int numberColor;
 
     public List<LyricLine> lines;
+    public boolean lyricsSynced;
 
     public LyricProject() {
         long now = System.currentTimeMillis();
@@ -189,52 +190,71 @@ public class LyricProject {
         this.fps = 30;
 
         this.bgMode = BG_GRADIENT;
-        this.bgColor1 = 0xFF0E0826;
-        this.bgColor2 = 0xFF2B1055;
-        this.bgGradientDir = GRAD_DIAGONAL;
+        this.bgColor1 = 0xFF0A0A14;
+        this.bgColor2 = 0xFF1F1638;
+        this.bgGradientDir = GRAD_VERTICAL;
         this.bgImagePath = "";
         this.bgDimAlpha = 110;
-        this.bgPulse = true;
+        this.bgPulse = false;
 
-        this.vizMode = VIZ_BARS;
+        this.vizMode = VIZ_NONE;
         this.vizColor = 0xFF00E5FF;
         this.vizOpacity = 160;
 
         this.textColor = 0xFFFFFFFF;
         this.highlightColor = 0xFF00E5FF;
         this.strokeColor = 0xFF000000;
-        this.shadowColor = 0xFF7C4DFF;
+        this.shadowColor = 0xFF000000;
         this.boxColor = 0xFF000000;
         this.boxAlpha = 150;
 
-        this.fontId = 1;
+        this.fontId = 10; // Sans Media: clean, crisp, readable on every phone!
         this.customFontPath = "";
-        this.textSize = 54f;
+        this.textSize = 46f;
         this.bold = true;
         this.italic = false;
         this.textCase = CASE_ORIGINAL;
-        this.letterSpacing = 0.02f;
-        this.lineSpacing = 1.25f;
+        this.letterSpacing = 0.01f;
+        this.lineSpacing = 1.32f;
         this.textAlign = ALIGN_CENTER;
         this.posY = 0.50f;
         this.textShape = SHAPE_STRAIGHT;
         this.shapeStrength = 0.55f;
-        this.textEffect = EFFECT_NEON;
-        this.strokeWidth = 6f;
-        this.shadowRadius = 16f;
-        this.animationMode = ANIM_KARAOKE;
-        this.showPrevNext = true;
+        this.textEffect = EFFECT_CLEAN;
+        this.strokeWidth = 5f;
+        this.shadowRadius = 12f;
+        this.animationMode = ANIM_FADE;
+        this.showPrevNext = false;
         this.prevNextAlpha = 95;
 
-        this.showTimer = true;
+        this.showTimer = false;
         this.showLineNumber = false;
-        this.showCountdown = true;
-        this.showProgressBar = true;
-        this.showHeaderTitle = true;
+        this.showCountdown = false;
+        this.showProgressBar = false;
+        this.showHeaderTitle = false;
         this.numberScale = 0.72f;
         this.numberColor = 0xFF00E5FF;
 
         this.lines = new ArrayList<LyricLine>();
+        this.lyricsSynced = false;
+    }
+
+    /**
+     * One-tap ultra-clean lyric video mode: ONLY screen color + crisp synced lyrics.
+     */
+    public void applyCleanMode() {
+        this.showTimer = false;
+        this.showLineNumber = false;
+        this.showCountdown = false;
+        this.showProgressBar = false;
+        this.showHeaderTitle = false;
+        this.showPrevNext = false;
+        this.vizMode = VIZ_NONE;
+        this.bgPulse = false;
+        this.textShape = SHAPE_STRAIGHT;
+        if (this.textEffect == EFFECT_NEON || this.textEffect == EFFECT_RETRO) {
+            this.textEffect = EFFECT_CLEAN;
+        }
     }
 
     public static LyricProject createStarterProject() {
@@ -413,6 +433,7 @@ public class LyricProject {
             }
         }
         o.put("lines", arr);
+        o.put("lyricsSynced", lyricsSynced);
         return o;
     }
 
@@ -435,12 +456,12 @@ public class LyricProject {
         p.bgMode = o.optInt("bgMode", BG_GRADIENT);
         p.bgColor1 = o.optInt("bgColor1", p.bgColor1);
         p.bgColor2 = o.optInt("bgColor2", p.bgColor2);
-        p.bgGradientDir = o.optInt("bgGradientDir", GRAD_DIAGONAL);
+        p.bgGradientDir = o.optInt("bgGradientDir", GRAD_VERTICAL);
         p.bgImagePath = o.optString("bgImagePath", "");
         p.bgDimAlpha = o.optInt("bgDimAlpha", 110);
-        p.bgPulse = o.optBoolean("bgPulse", true);
+        p.bgPulse = o.optBoolean("bgPulse", false);
 
-        p.vizMode = o.optInt("vizMode", VIZ_BARS);
+        p.vizMode = o.optInt("vizMode", VIZ_NONE);
         p.vizColor = o.optInt("vizColor", p.vizColor);
         p.vizOpacity = o.optInt("vizOpacity", 160);
 
@@ -451,32 +472,33 @@ public class LyricProject {
         p.boxColor = o.optInt("boxColor", p.boxColor);
         p.boxAlpha = o.optInt("boxAlpha", 150);
 
-        p.fontId = o.optInt("fontId", 1);
+        p.fontId = o.optInt("fontId", 10);
         p.customFontPath = o.optString("customFontPath", "");
-        p.textSize = (float) o.optDouble("textSize", 54.0);
+        p.textSize = (float) o.optDouble("textSize", 46.0);
         p.bold = o.optBoolean("bold", true);
         p.italic = o.optBoolean("italic", false);
         p.textCase = o.optInt("textCase", CASE_ORIGINAL);
-        p.letterSpacing = (float) o.optDouble("letterSpacing", 0.02);
-        p.lineSpacing = (float) o.optDouble("lineSpacing", 1.25);
+        p.letterSpacing = (float) o.optDouble("letterSpacing", 0.01);
+        p.lineSpacing = (float) o.optDouble("lineSpacing", 1.32);
         p.textAlign = o.optInt("textAlign", ALIGN_CENTER);
         p.posY = (float) o.optDouble("posY", 0.50);
         p.textShape = o.optInt("textShape", SHAPE_STRAIGHT);
         p.shapeStrength = (float) o.optDouble("shapeStrength", 0.55);
-        p.textEffect = o.optInt("textEffect", EFFECT_NEON);
-        p.strokeWidth = (float) o.optDouble("strokeWidth", 6.0);
-        p.shadowRadius = (float) o.optDouble("shadowRadius", 16.0);
-        p.animationMode = o.optInt("animationMode", ANIM_KARAOKE);
-        p.showPrevNext = o.optBoolean("showPrevNext", true);
+        p.textEffect = o.optInt("textEffect", EFFECT_CLEAN);
+        p.strokeWidth = (float) o.optDouble("strokeWidth", 5.0);
+        p.shadowRadius = (float) o.optDouble("shadowRadius", 12.0);
+        p.animationMode = o.optInt("animationMode", ANIM_FADE);
+        p.showPrevNext = o.optBoolean("showPrevNext", false);
         p.prevNextAlpha = o.optInt("prevNextAlpha", 95);
 
-        p.showTimer = o.optBoolean("showTimer", true);
+        p.showTimer = o.optBoolean("showTimer", false);
         p.showLineNumber = o.optBoolean("showLineNumber", false);
-        p.showCountdown = o.optBoolean("showCountdown", true);
-        p.showProgressBar = o.optBoolean("showProgressBar", true);
-        p.showHeaderTitle = o.optBoolean("showHeaderTitle", true);
+        p.showCountdown = o.optBoolean("showCountdown", false);
+        p.showProgressBar = o.optBoolean("showProgressBar", false);
+        p.showHeaderTitle = o.optBoolean("showHeaderTitle", false);
         p.numberScale = (float) o.optDouble("numberScale", 0.72);
         p.numberColor = o.optInt("numberColor", p.highlightColor);
+        p.lyricsSynced = o.optBoolean("lyricsSynced", false);
 
         p.lines = new ArrayList<LyricLine>();
         JSONArray arr = o.optJSONArray("lines");

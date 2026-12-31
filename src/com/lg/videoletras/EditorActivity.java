@@ -392,6 +392,16 @@ public class EditorActivity extends Activity {
             @Override public void onClick(View v) { openPicker(REQ_MP3, "audio/*", new String[]{"audio/mpeg", "audio/mp3", "audio/*"}); }
         });
         card.addView(pickMp3, lp);
+
+        if (hasMp3) {
+            Button btnFindAuto = UiKit.pillButton(this, "🔍 Buscar Letra Sincronizada (Auto)", UiKit.CARD_HI, UiKit.CYAN);
+            LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiKit.dp(this, 42));
+            flp.topMargin = UiKit.dp(this, 8);
+            btnFindAuto.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) { showLrclibSearchDialog(); }
+            });
+            card.addView(btnFindAuto, flp);
+        }
         tabContent.addView(card);
 
         tabContent.addView(UiKit.sectionLabel(this, "DATOS DEL VIDEO"));
@@ -477,15 +487,44 @@ public class EditorActivity extends Activity {
 
     // ==================== TAB 1: LETRAS ====================
     private void buildLyricsTab() {
-        tabContent.addView(UiKit.sectionLabel(this, "ESCRIBE O PEGA TU LETRA (UNA LÍNEA POR FRASE)"));
+        // Automatic LRCLIB synced lyrics finder
+        LinearLayout autoCard = new LinearLayout(this);
+        autoCard.setOrientation(LinearLayout.VERTICAL);
+        autoCard.setBackground(UiKit.roundRectBorder(UiKit.SURFACE, 0x5500E5FF, UiKit.dp(this, 1.2f), UiKit.dp(this, 14)));
+        autoCard.setPadding(UiKit.dp(this, 12), UiKit.dp(this, 10), UiKit.dp(this, 12), UiKit.dp(this, 10));
+        LinearLayout.LayoutParams acLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        acLp.bottomMargin = UiKit.dp(this, 8);
+        autoCard.setLayoutParams(acLp);
+
+        int count = project.lines != null ? project.lines.size() : 0;
+        String statusText = project.lyricsSynced
+                ? "✅ " + count + " líneas sincronizadas — listas para exportar"
+                : (count > 0 ? "⚠️ " + count + " líneas (aún sin sincronizar exacto)" : "Sin letra todavía");
+        autoCard.addView(UiKit.label(this, statusText,
+                project.lyricsSynced ? UiKit.SUCCESS : 0xFFFFD54F, 12.5f, true));
+
+        Button btnAutoFind = UiKit.gradientButton(this, "🔍 Buscar Letra YA Sincronizada (Gratis)", UiKit.ACCENT, 0xFF00B8D4);
+        LinearLayout.LayoutParams bfLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiKit.dp(this, 44));
+        bfLp.topMargin = UiKit.dp(this, 8);
+        btnAutoFind.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { showLrclibSearchDialog(); }
+        });
+        autoCard.addView(btnAutoFind, bfLp);
+        autoCard.addView(UiKit.label(this,
+                "Descarga letra oficial + tiempos exactos de LRCLIB (los tiempos NO salen en el video).",
+                UiKit.MUTED, 11, false));
+        tabContent.addView(autoCard);
+
+        tabContent.addView(UiKit.sectionLabel(this, "O ESCRIBE / PEGA LA LETRA MANUALMENTE"));
 
         final EditText et = new EditText(this);
         et.setGravity(Gravity.TOP | Gravity.START);
         et.setTextColor(0xFFFFFFFF);
         et.setHintTextColor(0xFF777799);
-        et.setHint("Pega aquí la letra de tu canción...\nCada renglón aparecerá como una frase sincronizada.");
+        et.setHint("Pega aquí la letra de tu canción...\nCada renglón aparecerá como una frase.");
         et.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        et.setMinLines(8);
+        et.setMinLines(6);
         et.setBackground(UiKit.roundRectBorder(UiKit.SURFACE, 0x33FFFFFF, UiKit.dp(this, 1), UiKit.dp(this, 12)));
         et.setPadding(UiKit.dp(this, 12), UiKit.dp(this, 10), UiKit.dp(this, 12), UiKit.dp(this, 10));
 
@@ -505,13 +544,13 @@ public class EditorActivity extends Activity {
         rlp.topMargin = UiKit.dp(this, 10);
         row.setLayoutParams(rlp);
 
-        Button btnApply = UiKit.gradientButton(this, "Aplicar Letra", UiKit.ACCENT, 0xFF00B8D4);
+        Button btnApply = UiKit.pillButton(this, "Aplicar Letra", UiKit.ACCENT, 0xFFFFFFFF);
         btnApply.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 applyLyricsText(et.getText().toString(), false);
             }
         });
-        LinearLayout.LayoutParams a1 = new LinearLayout.LayoutParams(0, UiKit.dp(this, 44), 1.3f);
+        LinearLayout.LayoutParams a1 = new LinearLayout.LayoutParams(0, UiKit.dp(this, 42), 1.2f);
         a1.rightMargin = UiKit.dp(this, 8);
         row.addView(btnApply, a1);
 
@@ -521,7 +560,7 @@ public class EditorActivity extends Activity {
                 applyLyricsText(et.getText().toString(), true);
             }
         });
-        row.addView(btnAuto, new LinearLayout.LayoutParams(0, UiKit.dp(this, 44), 1f));
+        row.addView(btnAuto, new LinearLayout.LayoutParams(0, UiKit.dp(this, 42), 1f));
         tabContent.addView(row);
 
         LinearLayout row2 = new LinearLayout(this);
@@ -538,7 +577,7 @@ public class EditorActivity extends Activity {
         i1.rightMargin = UiKit.dp(this, 8);
         row2.addView(btnImport, i1);
 
-        Button btnGoSync = UiKit.pillButton(this, "⏱ Ir a Sincronizar →", UiKit.CARD, UiKit.SUCCESS);
+        Button btnGoSync = UiKit.pillButton(this, "⏱ Ir a Sincro →", UiKit.CARD, UiKit.SUCCESS);
         btnGoSync.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 applyLyricsText(et.getText().toString(), false);
@@ -548,15 +587,12 @@ public class EditorActivity extends Activity {
         });
         row2.addView(btnGoSync, new LinearLayout.LayoutParams(0, UiKit.dp(this, 40), 1f));
         tabContent.addView(row2);
-
-        tabContent.addView(UiKit.label(this,
-                "💡 Tip: si pegas una letra en formato .LRC (con [00:12.34]), se sincroniza automáticamente.",
-                UiKit.MUTED, 11.5f, false));
     }
 
     private void applyLyricsText(String raw, boolean forceRedistribute) {
         if (raw == null || raw.trim().isEmpty()) {
             project.lines = new ArrayList<LyricLine>();
+            project.lyricsSynced = false;
             refreshAllVisuals();
             Toast.makeText(this, "Letra limpiada", Toast.LENGTH_SHORT).show();
             return;
@@ -564,8 +600,10 @@ public class EditorActivity extends Activity {
         LrcHelper.ParseResult pr = LrcHelper.parse(raw, project.durationMs);
         if (pr.hadTimestamps) {
             project.lines = pr.lines;
+            project.lyricsSynced = true;
             if (!pr.title.isEmpty()) project.title = pr.title;
             if (!pr.artist.isEmpty()) project.artist = pr.artist;
+            if (!pr.lines.isEmpty()) seekTo(pr.lines.get(0).startMs + 200L);
             Toast.makeText(this, "✅ " + pr.lines.size() + " líneas sincronizadas desde LRC", Toast.LENGTH_SHORT).show();
         } else {
             List<LyricLine> old = project.lines != null ? project.lines : new ArrayList<LyricLine>();
@@ -579,7 +617,8 @@ public class EditorActivity extends Activity {
                 long end = Math.max(start + pr.lines.size() * 1000L, project.getEffectiveTrimEnd());
                 LrcHelper.redistributeExisting(pr.lines, start + 1000L, end - 1000L);
                 project.lines = pr.lines;
-                Toast.makeText(this, "✅ " + pr.lines.size() + " líneas distribuidas", Toast.LENGTH_SHORT).show();
+                project.lyricsSynced = false;
+                Toast.makeText(this, "✅ " + pr.lines.size() + " líneas distribuidas (ajusta en Sincro)", Toast.LENGTH_SHORT).show();
             }
         }
         syncCursor = 0;
@@ -588,6 +627,18 @@ public class EditorActivity extends Activity {
 
     // ==================== TAB 2: COLOR (PANTALLA, LETRAS, PRESETS) ====================
     private void buildColorTab() {
+        Button btnClean = UiKit.pillButton(this, "✨ Modo Solo Letra Limpia (sin reloj ni barras)", UiKit.CARD_HI, UiKit.CYAN);
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiKit.dp(this, 40));
+        clp.bottomMargin = UiKit.dp(this, 8);
+        btnClean.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                project.applyCleanMode();
+                refreshAllVisuals();
+                Toast.makeText(EditorActivity.this, "✨ Solo letra limpia activada", Toast.LENGTH_SHORT).show();
+            }
+        });
+        tabContent.addView(btnClean, clp);
+
         // One-tap presets
         tabContent.addView(UiKit.sectionLabel(this, "ESTILOS RÁPIDOS (1 TOQUE)"));
         HorizontalScrollView hsvPresets = new HorizontalScrollView(this);
@@ -955,8 +1006,55 @@ public class EditorActivity extends Activity {
                 }));
     }
 
-    // ==================== TAB 4: SINCRONIZACIÓN (1-TOQUE + LISTA FINA) ====================
+    // ==================== TAB 4: SINCRONIZACIÓN (AUTO LRCLIB + DESFASE GLOBAL + MANUAL) ====================
     private void buildSyncTab() {
+        Button btnAutoSync = UiKit.gradientButton(this, "🔍 Buscar Letra YA Sincronizada (LRCLIB)", UiKit.ACCENT, 0xFF00B8D4);
+        LinearLayout.LayoutParams asLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, UiKit.dp(this, 44));
+        asLp.bottomMargin = UiKit.dp(this, 8);
+        btnAutoSync.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { showLrclibSearchDialog(); }
+        });
+        tabContent.addView(btnAutoSync, asLp);
+
+        if (project.lines != null && !project.lines.isEmpty()) {
+            // Global offset bar: shifts ALL lines at once for intro differences!
+            LinearLayout offCard = new LinearLayout(this);
+            offCard.setOrientation(LinearLayout.VERTICAL);
+            offCard.setBackground(UiKit.roundRect(UiKit.SURFACE, UiKit.dp(this, 12)));
+            offCard.setPadding(UiKit.dp(this, 10), UiKit.dp(this, 8), UiKit.dp(this, 10), UiKit.dp(this, 8));
+            LinearLayout.LayoutParams oLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            oLp.bottomMargin = UiKit.dp(this, 10);
+            offCard.setLayoutParams(oLp);
+
+            offCard.addView(UiKit.label(this, "DESFASE GLOBAL (mueve TODA la letra a la vez)", UiKit.CYAN, 11, true));
+            LinearLayout oRow = new LinearLayout(this);
+            oRow.setOrientation(LinearLayout.HORIZONTAL);
+            LinearLayout.LayoutParams orLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            orLp.topMargin = UiKit.dp(this, 6);
+            oRow.setLayoutParams(orLp);
+
+            final long[] deltas = {-1000L, -500L, -100L, 100L, 500L, 1000L};
+            final String[] dLabels = {"-1s", "-0.5s", "-0.1s", "+0.1s", "+0.5s", "+1s"};
+            for (int i = 0; i < deltas.length; i++) {
+                final long delta = deltas[i];
+                final String lbl = dLabels[i];
+                Button b = UiKit.pillButton(this, lbl, UiKit.CARD_HI, 0xFFFFFFFF);
+                b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+                b.setPadding(UiKit.dp(this, 4), 0, UiKit.dp(this, 4), 0);
+                b.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) { applyGlobalOffset(delta); }
+                });
+                LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(0, UiKit.dp(this, 34), 1f);
+                if (i < deltas.length - 1) blp.rightMargin = UiKit.dp(this, 4);
+                oRow.addView(b, blp);
+            }
+            offCard.addView(oRow);
+            tabContent.addView(offCard);
+        }
+
         LinearLayout modeRow = new LinearLayout(this);
         modeRow.setOrientation(LinearLayout.HORIZONTAL);
         TextView chTap = UiKit.chip(this, "⚡ Al Ritmo (1 Toque)", syncTapMode);
@@ -973,7 +1071,7 @@ public class EditorActivity extends Activity {
         tabContent.addView(modeRow);
 
         if (project.lines == null || project.lines.isEmpty()) {
-            tabContent.addView(UiKit.label(this, "Primero agrega tu letra en la pestaña «Letras».", UiKit.MUTED, 14, false));
+            tabContent.addView(UiKit.label(this, "Toca el botón de arriba para buscar la letra ya sincronizada o pégala en «Letras».", UiKit.MUTED, 13.5f, false));
             return;
         }
 
@@ -1144,6 +1242,8 @@ public class EditorActivity extends Activity {
             syncCursor++;
             updateSyncPad();
         } else {
+            project.lyricsSynced = true;
+            saveProject();
             Toast.makeText(this, "🎉 ¡Todas las líneas sincronizadas!", Toast.LENGTH_SHORT).show();
             syncCursor = 0;
             updateSyncPad();
@@ -1389,7 +1489,13 @@ public class EditorActivity extends Activity {
                 playPosMs = 0L;
                 prepareAudioIfPresent();
                 refreshAllVisuals();
-                Toast.makeText(this, "MP3 listo: " + project.title, Toast.LENGTH_SHORT).show();
+                new AlertDialog.Builder(this)
+                        .setTitle("🎵 MP3 cargado")
+                        .setMessage("«" + project.title + "» listo.\n\n¿Quieres buscar la letra YA sincronizada automáticamente en internet (gratis)?")
+                        .setNegativeButton("Más tarde", null)
+                        .setPositiveButton("🔍 Buscar ahora", new DialogInterface.OnClickListener() {
+                            @Override public void onClick(DialogInterface d, int w) { showLrclibSearchDialog(); }
+                        }).show();
             } else if (req == REQ_BG_IMAGE) {
                 project.bgImagePath = ProjectStore.copyUriToProject(this, project.id, uri, "bg_image.bin");
                 project.bgMode = LyricProject.BG_IMAGE;
@@ -1627,5 +1733,182 @@ public class EditorActivity extends Activity {
         });
         expRef[0] = exporter;
         exporter.start();
+    }
+
+    // ==================== LRCLIB AUTO-SYNC & GLOBAL OFFSET (v1.1) ====================
+    private void applyGlobalOffset(long deltaMs) {
+        if (project.lines == null || project.lines.isEmpty()) return;
+        LrcHelper.shiftAllLines(project.lines, deltaMs, project.durationMs);
+        saveProject();
+        previewView.invalidate();
+        if (!syncTapMode) renderActiveTab();
+        String sign = deltaMs > 0 ? "+" : "";
+        Toast.makeText(this, "Toda la letra movida " + sign + String.format(Locale.US, "%.1fs", deltaMs / 1000.0),
+                Toast.LENGTH_SHORT).show();
+    }
+
+    private void showLrclibSearchDialog() {
+        String[] parts = LrclibClient.splitArtistTitle(project.title, project.artist);
+        String defaultQuery = parts[0].isEmpty() ? parts[1] : (parts[0] + " - " + parts[1]);
+
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setBackgroundColor(UiKit.SURFACE);
+        int p = UiKit.dp(this, 16);
+        box.setPadding(p, UiKit.dp(this, 12), p, UiKit.dp(this, 8));
+
+        box.addView(UiKit.label(this, "🔍 Buscar letra sincronizada", 0xFFFFFFFF, 17, true));
+        box.addView(UiKit.label(this,
+                "Gratis desde LRCLIB (sin cuenta). Los tiempos [00:12] NO aparecen en tu video.",
+                UiKit.MUTED, 12, false));
+
+        final EditText etQuery = new EditText(this);
+        etQuery.setText(defaultQuery);
+        etQuery.setHint("Artista - Nombre de la canción");
+        etQuery.setHintTextColor(0xFF777799);
+        etQuery.setTextColor(0xFFFFFFFF);
+        etQuery.setSingleLine(true);
+        etQuery.setBackground(UiKit.roundRectBorder(UiKit.CARD, 0x4400E5FF, UiKit.dp(this, 1), UiKit.dp(this, 10)));
+        etQuery.setPadding(UiKit.dp(this, 12), UiKit.dp(this, 10), UiKit.dp(this, 12), UiKit.dp(this, 10));
+        LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        elp.topMargin = UiKit.dp(this, 12);
+        box.addView(etQuery, elp);
+
+        final AlertDialog dlg = new AlertDialog.Builder(this).setView(box).create();
+
+        LinearLayout btns = new LinearLayout(this);
+        btns.setOrientation(LinearLayout.HORIZONTAL);
+        btns.setGravity(Gravity.END);
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        blp.topMargin = UiKit.dp(this, 14);
+        btns.setLayoutParams(blp);
+
+        Button bCancel = UiKit.pillButton(this, "Cerrar", Color.TRANSPARENT, UiKit.MUTED);
+        bCancel.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { dlg.dismiss(); }
+        });
+        btns.addView(bCancel);
+
+        Button bSearch = UiKit.gradientButton(this, "Buscar ahora", UiKit.ACCENT, 0xFF00B8D4);
+        bSearch.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                String q = etQuery.getText().toString().trim();
+                if (q.isEmpty()) {
+                    Toast.makeText(EditorActivity.this, "Escribe el nombre de la canción", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                dlg.dismiss();
+                performLrclibSearch(q);
+            }
+        });
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, UiKit.dp(this, 40));
+        slp.leftMargin = UiKit.dp(this, 8);
+        btns.addView(bSearch, slp);
+        box.addView(btns);
+        dlg.show();
+    }
+
+    private void performLrclibSearch(final String query) {
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.HORIZONTAL);
+        root.setGravity(Gravity.CENTER_VERTICAL);
+        root.setBackgroundColor(UiKit.SURFACE);
+        int p = UiKit.dp(this, 18);
+        root.setPadding(p, p, p, p);
+        root.addView(new ProgressBar(this));
+        TextView tv = UiKit.label(this, "Buscando letra sincronizada…", 0xFFFFFFFF, 14, true);
+        tv.setPadding(UiKit.dp(this, 14), 0, 0, 0);
+        root.addView(tv);
+
+        final AlertDialog loading = new AlertDialog.Builder(this).setView(root).setCancelable(false).create();
+        loading.show();
+
+        final String artistHint = project.artist;
+        final long durMs = project.durationMs;
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    final List<LrclibClient.Result> list = LrclibClient.search(query, artistHint, durMs);
+                    handler.post(new Runnable() {
+                        @Override public void run() {
+                            loading.dismiss();
+                            if (list.isEmpty()) {
+                                new AlertDialog.Builder(EditorActivity.this)
+                                        .setTitle("Sin resultados")
+                                        .setMessage("No encontramos «" + query + "» en LRCLIB.\n\nPrueba escribiendo solo «Artista Canción» sin paréntesis ni adornos.")
+                                        .setNegativeButton("Cerrar", null)
+                                        .setPositiveButton("Reintentar", new DialogInterface.OnClickListener() {
+                                            @Override public void onClick(DialogInterface d, int w) { showLrclibSearchDialog(); }
+                                        }).show();
+                            } else {
+                                showLrclibResultsDialog(list);
+                            }
+                        }
+                    });
+                } catch (final Exception e) {
+                    handler.post(new Runnable() {
+                        @Override public void run() {
+                            loading.dismiss();
+                            new AlertDialog.Builder(EditorActivity.this)
+                                    .setTitle("Error de conexión")
+                                    .setMessage("Revisa que tengas internet y vuelve a intentarlo.\n(" + e.getMessage() + ")")
+                                    .setPositiveButton("Entendido", null)
+                                    .show();
+                        }
+                    });
+                }
+            }
+        }, "LrclibSearch").start();
+    }
+
+    private void showLrclibResultsDialog(final List<LrclibClient.Result> list) {
+        final int maxShow = Math.min(12, list.size());
+        final String[] labels = new String[maxShow];
+        for (int i = 0; i < maxShow; i++) {
+            LrclibClient.Result r = list.get(i);
+            String badge = r.isSynced() ? "✅ SINCRONIZADA" : "Solo texto";
+            String durInfo = r.durationMs > 0 ? LrcHelper.formatTimeShort(r.durationMs) : "--:--";
+            if (project.durationMs > 5000L && r.durationMs > 0) {
+                long diffSec = Math.round((r.durationMs - project.durationMs) / 1000.0);
+                if (Math.abs(diffSec) <= 2) durInfo += " ✓ igual";
+                else durInfo += (diffSec > 0 ? " (+" + diffSec + "s)" : " (" + diffSec + "s)");
+            }
+            labels[i] = badge + "  •  " + durInfo + "\n" + r.trackName + " — " + r.artistName;
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle("Elige la mejor coincidencia")
+                .setItems(labels, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        LrclibClient.Result picked = list.get(which);
+                        if (picked.isSynced()) {
+                            LrcHelper.ParseResult pr = LrcHelper.parse(picked.syncedLyrics, project.durationMs);
+                            project.lines = pr.lines;
+                            project.lyricsSynced = true;
+                            if (!picked.trackName.isEmpty() && project.title.startsWith("Nuevo")) {
+                                project.title = picked.trackName;
+                                tvTopTitle.setText(project.title);
+                            }
+                            if (!picked.artistName.isEmpty() && (project.artist.isEmpty() || "Artista".equals(project.artist))) {
+                                project.artist = picked.artistName;
+                            }
+                            if (!pr.lines.isEmpty()) seekTo(pr.lines.get(0).startMs + 200L);
+                            syncCursor = 0;
+                            refreshAllVisuals();
+                            Toast.makeText(EditorActivity.this,
+                                    "🎉 ¡Listo! " + pr.lines.size() + " líneas sincronizadas automáticamente",
+                                    Toast.LENGTH_LONG).show();
+                        } else {
+                            applyLyricsText(picked.plainLyrics, true);
+                        }
+                    }
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
     }
 }

@@ -60,6 +60,33 @@ public class LrcHelperTest {
         LrcHelper.ParseResult prOff = LrcHelper.parse("[offset:500]\n[00:01.00]Linea", 10_000L);
         check(prOff.lines.get(0).startMs == 1500L, "offset applied +500ms");
 
+        // 7) Global shiftAllLines helper (v1.1)
+        LrcHelper.shiftAllLines(prOff.lines, -500L, 10_000L);
+        check(prOff.lines.get(0).startMs == 1000L, "shiftAllLines -500ms");
+        LrcHelper.shiftAllLines(prOff.lines, -5000L, 10_000L);
+        check(prOff.lines.get(0).startMs == 0L, "shiftAllLines clamped >= 0");
+
+        // 8) LrclibClient query cleaning & splitting (v1.1)
+        check("Marc Anthony - Vivir Mi Vida".equals(
+                LrclibClient.cleanQuery("01 - Marc_Anthony - Vivir Mi Vida (Official Video) [MP3].mp3")),
+                "cleanQuery strips noise");
+        String[] parts = LrclibClient.splitArtistTitle("Marc Anthony - Vivir Mi Vida (Audio Oficial).mp3", "Artista");
+        check("Marc Anthony".equals(parts[0]) && "Vivir Mi Vida".equals(parts[1]), "splitArtistTitle splits properly");
+
+        // 9) LrclibClient result sorting: synced first, closest duration first
+        java.util.List<LrclibClient.Result> list = new java.util.ArrayList<LrclibClient.Result>();
+        LrclibClient.Result plainR = new LrclibClient.Result();
+        plainR.trackName = "Plain"; plainR.durationMs = 180_000L; plainR.plainLyrics = "hola";
+        LrclibClient.Result farSync = new LrclibClient.Result();
+        farSync.trackName = "Far"; farSync.durationMs = 210_000L; farSync.syncedLyrics = "[00:01.00]hi";
+        LrclibClient.Result nearSync = new LrclibClient.Result();
+        nearSync.trackName = "Near"; nearSync.durationMs = 181_000L; nearSync.syncedLyrics = "[00:01.00]hi";
+        list.add(plainR); list.add(farSync); list.add(nearSync);
+        LrclibClient.sortResults(list, 180_000L);
+        check("Near".equals(list.get(0).trackName), "closest synced result ranked first");
+        check("Far".equals(list.get(1).trackName), "far synced result ranked second");
+        check("Plain".equals(list.get(2).trackName), "plain result ranked last");
+
         System.out.println("ALL " + passed + " CHECKS PASSED!");
     }
 }

@@ -80,7 +80,7 @@ public class MainActivity extends Activity {
         titleCol.addView(UiKit.label(this, "Crea video lyrics con tus MP3, rápido y fácil", UiKit.CYAN, 12.5f, false));
         titleRow.addView(titleCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        TextView badge = UiKit.label(this, "v1.0", 0xFFFFFFFF, 11, true);
+        TextView badge = UiKit.label(this, "v1.1", 0xFFFFFFFF, 11, true);
         badge.setBackground(UiKit.roundRectBorder(0x337C4DFF, UiKit.CYAN, UiKit.dp(this, 1), UiKit.dp(this, 12)));
         badge.setPadding(UiKit.dp(this, 10), UiKit.dp(this, 4), UiKit.dp(this, 10), UiKit.dp(this, 4));
         titleRow.addView(badge);
@@ -143,7 +143,7 @@ public class MainActivity extends Activity {
 
         // Footer
         TextView footer = UiKit.label(this,
-                "100% gratis • Sin anuncios • Sin marca de agua • Sin internet",
+                "100% gratis • Sin anuncios • Sin marca de agua • LRCLIB opcional",
                 0xFF757996, 11, false);
         footer.setGravity(Gravity.CENTER);
         footer.setPadding(UiKit.dp(this, 12), UiKit.dp(this, 8), UiKit.dp(this, 12), UiKit.dp(this, 12));

@@ -4,42 +4,27 @@ Aplicación Android **100% gratis, sin anuncios, sin internet y sin marca de agu
 
 ---
 
-## ✨ Características (v1.0)
+## ✨ Características (v1.1)
 
+- **🔍 Búsqueda automática de letras YA sincronizadas (LRCLIB):** al subir tu MP3, toca **`Buscar Letra YA Sincronizada`** y descarga gratis (sin cuenta, sin API key) la letra oficial con tiempos exactos al milisegundo. *(Los tiempos `[00:12.34]` nunca aparecen en el video; el permiso `INTERNET` solo se usa cuando tocas buscar).*
+- **🎚️ Desfase global (`-1s / -0.5s / -0.1s / +0.1s / +0.5s / +1s`):** mueve *toda* la letra a la vez en un toque si tu MP3 tiene una intro distinta.
+- **✨ Modo Solo Letra Limpia (1 toque):** oculta reloj, `#` de línea, cuenta regresiva, título y barras para dejar únicamente tu color de fondo y las letras perfectamente sincronizadas.
 - **🎵 Sube cualquier canción en MP3** desde tu teléfono (lee automáticamente título, artista y duración; permite recortar inicio/fin para estados, TikTok, Reels o Shorts).
-- **🎨 Pantalla / Fondo de cualquier color**:
-  - Selector de color libre **HSV + código `#RRGGBB` + 24 colores rápidos**.
-  - **Color sólido**, **degradado de 2 colores** (Vertical, Horizontal, Diagonal, Radial) o **foto de fondo** con ajuste de oscuridad.
-  - **Pulso de luz** y **Onda musical / Ecualizador** (Barras, Onda o Círculo) sincronizados con el ritmo real de la canción.
-- **🌈 Letras y efectos de cualquier color**:
-  - Color de letra, color de resaltado/karaoke, borde/trazo, sombra/neón, caja/pastilla y color de números.
-  - **10 estilos rápidos (presets)** listos con 1 toque: *Neón Cyber*, *Minimal Negro*, *Oro Gala*, *Fuego Urbano*, *Pastel Pop*, *Retro VHS*, *Océano*, *Esmeralda*, *Atardecer* y *Papel Blanco*.
-- **🔤 Letras y números en cualquier estilo, forma y tamaño**:
-  - **12 tipografías** integradas + opción de **cargar cualquier fuente `.TTF` / `.OTF`** desde tu teléfono.
-  - Tamaño ajustable (`18` a `130`), **Negrita**, *Cursiva*, `MAYÚSCULAS / minúsculas / Título`, alineación, espaciado entre letras y altura vertical (arrastrable directamente en la vista previa).
-  - **6 formas**: Recto, Arco ↑, Arco ↓, Onda, Inclinado y Círculo.
-  - **7 efectos**: Limpio, Borde, Sombra 3D, Neón Glow, Retro Eco, Pastilla y Marco doble.
-  - **7 animaciones**: Corte, Fundido, Subir, Zoom, Rebote, Escribir y Karaoke.
-  - **Números personalizables**: Reloj/tiempo (`00:12 / 03:45`), número de línea (`#01`), cuenta regresiva (`3 - 2 - 1`) y barra de progreso.
-- **⏱ Sincronización fácil y precisa**:
-  - **Modo Al Ritmo (1 Toque)**: reproduce tu MP3 (a `1.0×` o `0.75×`) y toca **MARCAR ESTA LÍNEA** cuando empiece cada frase.
-  - **Modo Ajuste Fino (Lista)**: mueve cada línea `-0.1s` / `+0.1s`, prueba desde esa frase o captura el instante actual.
-  - Compatible con importación y exportación de archivos **`.LRC`** y **`.TXT`**.
-- **🎬 Exportador real de video MP4** (H.264 + AAC) hecho 100% en tu teléfono:
-  - Formatos: **9:16 Vertical** (TikTok/Reels/Shorts/Estados), **16:9 Horizontal** (YouTube) y **1:1 Cuadrado** (Instagram).
-  - Calidad **720p Rápido** o **1080p Full HD**.
-  - Incluye **Prueba Rápida (10 seg)** antes de exportar la canción completa.
-  - Guarda directamente en **`Movies/VideoLetrasLG/`** para que aparezca al instante en tu Galería.
-- **💾 Proyectos guardados localmente**: todos tus video lyrics quedan guardados en la app para seguir mejorándolos con el tiempo (abrir, duplicar o eliminar).
+- **🎨 Pantalla / Fondo de cualquier color:** selector libre **HSV + `#RRGGBB` + 24 colores rápidos**, sólido, degradado de 2 colores o foto de fondo.
+- **🌈 Letras y números en cualquier color, estilo, forma y tamaño:** 12 tipografías + cargar `.TTF`/`.OTF`, 6 formas, 7 efectos, 7 animaciones, 10 estilos rápidos y **salto de línea equilibrado** sin palabras huérfanas.
+- **⏱ Sincronización manual de respaldo:** modo *Al Ritmo (1 Toque)* con velocidad `0.75×/1.0×`, *Ajuste Fino (Lista)* e importar/exportar **`.LRC` / `.TXT`**.
+- **🎬 Exportador real de video MP4** (H.264 + AAC) en **9:16**, **16:9** o **1:1** (`720p` o `1080p`), guardado directo en **`Movies/VideoLetrasLG/`**, sin marca de agua.
+- **💾 Proyectos guardados localmente:** abre, duplica o elimina tus proyectos cuando quieras.
 
 ---
 
 ## 📲 Descargar APK
 
-- **⬇️ Descarga directa (v1.0, ~85 KB):** [VideoLetrasLG-v1.0.apk](https://github.com/luisgamez7/video-letras-lg/raw/main/descargas/VideoLetrasLG-v1.0.apk)
-- Compatible con **Android 8.0 hasta Android 15** (muy ligera y rápida).
+- **⬇️ Descarga directa (v1.1, última versión):** [VideoLetrasLG-v1.1.apk](https://github.com/luisgamez7/video-letras-lg/raw/main/descargas/VideoLetrasLG-v1.1.apk)
+- Versión anterior: [VideoLetrasLG-v1.0.apk](https://github.com/luisgamez7/video-letras-lg/raw/main/descargas/VideoLetrasLG-v1.0.apk)
+- Compatible con **Android 8.0 hasta Android 15** (ultraligera y rápida).
 
-> Si tu teléfono pregunta por instalar apps externas, acepta *"Permitir desde esta fuente"*.
+> **Nota de instalación v1.1:** como esta versión usa una firma distinta a la `v1.0`, desinstala la `v1.0` una sola vez antes de instalar la `v1.1`. Si tu teléfono pregunta por instalar apps externas, acepta *"Permitir desde esta fuente"*.
 
 ---
 

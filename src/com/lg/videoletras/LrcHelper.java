@@ -159,6 +159,18 @@ public final class LrcHelper {
         }
     }
 
+    /**
+     * Shifts every lyric line forward or backward by deltaMs to align global intro differences.
+     */
+    public static void shiftAllLines(List<LyricLine> lines, long deltaMs, long totalDurationMs) {
+        if (lines == null || lines.isEmpty() || deltaMs == 0L) return;
+        for (LyricLine l : lines) {
+            l.startMs = Math.max(0L, l.startMs + deltaMs);
+            l.endMs = Math.max(l.startMs + 300L, l.endMs + deltaMs);
+        }
+        recomputeEndTimes(lines, totalDurationMs);
+    }
+
     public static int findActiveIndex(List<LyricLine> lines, long posMs) {
         if (lines == null || lines.isEmpty()) return -1;
         int found = -1;
