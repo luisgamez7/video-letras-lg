@@ -36,7 +36,8 @@ Aplicación Android **100% gratis, sin anuncios, sin internet y sin marca de agu
 
 ## 📲 Descargar APK
 
-Ve a la pestaña **[Releases](../../releases)** del repositorio y descarga **`VideoLetrasLG.apk`** (ultraligera, **~85 KB**, compatible con Android 8.0 hasta Android 15).
+- **⬇️ Descarga directa (v1.0, ~85 KB):** [VideoLetrasLG-v1.0.apk](https://github.com/luisgamez7/video-letras-lg/raw/main/descargas/VideoLetrasLG-v1.0.apk)
+- Compatible con **Android 8.0 hasta Android 15** (muy ligera y rápida).
 
 > Si tu teléfono pregunta por instalar apps externas, acepta *"Permitir desde esta fuente"*.
 

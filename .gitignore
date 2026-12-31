@@ -2,7 +2,7 @@ build/
 *.jks
 *.keystore
 *.idsig
-*.apk
+/*.apk
 .gradle/
 local.properties
 *.log
